@@ -18,6 +18,8 @@
         <item>2</item>
         <item>3</item>
         <item>4</item>
+        <!-- Add custom entry alongside the existing portrait presets. -->
+        <item>@string/settings_key_custom_column_count</item>
     </string-array>
 
     <string-array name="column_count_portrait_value_strings">
@@ -26,6 +28,8 @@
         <item>@string/settings_column_count_2</item>
         <item>@string/settings_column_count_3</item>
         <item>@string/settings_column_count_4</item>
+        <!-- Label the new custom option after the existing portrait presets. -->
+        <item>@string/settings_column_count_custom</item>
     </string-array>
 
     <string-array name="column_count_landscape_values">
@@ -35,6 +39,8 @@
         <item>5</item>
         <item>6</item>
         <item>7</item>
+        <!-- Add custom entry alongside the existing landscape presets. -->
+        <item>@string/settings_key_custom_column_count</item>
     </string-array>
 
     <string-array name="column_count_landscape_value_strings">
@@ -44,6 +50,8 @@
         <item>@string/settings_column_count_5</item>
         <item>@string/settings_column_count_6</item>
         <item>@string/settings_column_count_7</item>
+        <!-- Label the new custom option after the existing landscape presets. -->
+        <item>@string/settings_column_count_custom</item>
     </string-array>
 
     <!--
