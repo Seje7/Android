@@ -302,6 +302,14 @@
     <string name="settings_column_count_7">7</string>
     <string name="setting_key_column_count_portrait" translatable="false">pref_column_count_portrait</string>
     <string name="setting_key_column_count_landscape" translatable="false">pref_column_count_landscape</string>
+    <!-- Keep the custom list entry distinct from the numeric column-count values. -->
+    <string name="settings_key_custom_column_count" translatable="false">custom</string>
+    <!-- Label the additional custom option in both orientation lists. -->
+    <string name="settings_column_count_custom">Custom…</string>
+    <!-- Prompt for the positive number to use for a custom grid. -->
+    <string name="settings_column_count_custom_prompt">Enter the number of columns to show.</string>
+    <!-- Explain the required positive integer input. -->
+    <string name="settings_column_count_invalid">Enter a positive whole number.</string>
     <string name="settings_category_title_general">General</string>
     <string name="settings_category_title_privacy">Privacy</string>
     <string name="settings_key_wear_sync" translatable="false">pref_wear_sync</string>

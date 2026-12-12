@@ -11,9 +11,12 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.text.InputType // Supplies the numeric keyboard for custom column counts.
 import android.view.LayoutInflater
 import android.view.View
 import android.view.MenuItem
+import android.widget.EditText // Provides the custom count entry field.
+import android.widget.Toast // Shows validation feedback for invalid custom counts.
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
@@ -151,6 +154,7 @@ class SettingsActivity : CatimaAppCompatActivity() {
             setupThemePreference()
             setupOledDarkPreference()
             setupLocalePreference()
+            setupColumnCountPreferences() // Preserve the preset lists and add custom count entry.
             setupCrashReporterPreference()
             setupWearSyncPreference()
             setupWearSyncDevicePreferences()
@@ -232,6 +236,51 @@ class SettingsActivity : CatimaAppCompatActivity() {
                 true
             }
         }
+
+        private fun setupColumnCountPreferences() { // Keep the original preset lists and add custom input.
+            val automaticValue = getString(R.string.settings_key_automatic_column_count) // Read the existing automatic option value.
+            val customValue = getString(R.string.settings_key_custom_column_count) // Read the marker used for the added Custom option.
+            val preferenceKeys = listOf(R.string.setting_key_column_count_portrait, R.string.setting_key_column_count_landscape) // Keep portrait and landscape settings separate.
+            preferenceKeys.forEach { keyResource -> // Apply the same extra option behavior to both lists.
+                val columnPreference = findPreference<ListPreference>(getString(keyResource)) ?: return@forEach // Find the existing list by its saved key.
+                columnPreference.summaryProvider = Preference.SummaryProvider<ListPreference> { preference -> // Show the selected count below the setting name.
+                    val value = preference.value // Read the currently saved preset or custom count.
+                    if (value.isNullOrBlank() || value == automaticValue) getString(R.string.settings_automatic_column_count) else value // Show Automatic or the selected count.
+                } // Finish the custom summary provider.
+                columnPreference.setOnPreferenceChangeListener { _, newValue -> // Handle selections from the original preset list.
+                    val value = newValue.toString() // Convert the selected value for validation.
+                    if (value == customValue) { // Detect the added Custom option.
+                        view?.post { showCustomColumnCountDialog(columnPreference, automaticValue, customValue) } // Wait for the list dialog to close before opening number entry.
+                        false // Avoid saving the non-numeric Custom marker as a column count.
+                    } else { // Handle Automatic and the existing or saved numeric choices.
+                        value == automaticValue || (value.toIntOrNull()?.let { it > 0 } == true) // Allow Automatic or any positive whole number.
+                    } // Finish the selection validation.
+                } // Finish selection handling for this orientation.
+            } // Finish configuring portrait and landscape preferences.
+        } // Finish setting up the column count preferences.
+
+        private fun showCustomColumnCountDialog(preference: ListPreference, automaticValue: String, customValue: String) { // Ask for a custom count.
+            val input = EditText(requireContext()).apply { // Create the number field shown in the dialog.
+                inputType = InputType.TYPE_CLASS_NUMBER // Use a numeric keyboard.
+                hint = getString(R.string.settings_column_count_custom_prompt) // Explain what number the user should enter.
+                val currentValue = preference.value // Read the current value to prefill the field when possible.
+                if (currentValue != automaticValue && currentValue != customValue) setText(currentValue) // Keep the current count available for editing.
+            } // Finish configuring the number field.
+            MaterialAlertDialogBuilder(requireContext()) // Build the custom count dialog.
+                .setTitle(preference.title) // Reuse the selected portrait or landscape setting title.
+                .setMessage(R.string.settings_column_count_custom_prompt) // Tell the user to enter the desired number of columns.
+                .setView(input) // Place the numeric entry field in the dialog.
+                .setNegativeButton(android.R.string.cancel, null) // Leave the previous setting unchanged when cancelled.
+                .setPositiveButton(android.R.string.ok) { _, _ -> // Validate the entered value when the user saves.
+                    val count = input.text.toString().toIntOrNull() // Parse the entry as a whole number.
+                    if (count == null || count <= 0) { // Reject empty, invalid, or zero values.
+                        Toast.makeText(requireContext(), R.string.settings_column_count_invalid, Toast.LENGTH_LONG).show() // Explain the required positive value.
+                    } else { // Save a valid custom count.
+                        preference.value = count.toString() // Store the number under the existing column preference key.
+                    } // Finish validating and saving the custom count.
+                } // Finish the Save button action.
+                .show() // Display the custom count dialog.
+        } // Finish creating the custom count dialog.
 
         private fun setupCrashReporterPreference() {
             // Hide crash reporter settings on builds it's not enabled on
